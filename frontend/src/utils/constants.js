@@ -42,19 +42,19 @@ export const getStatusBadgeClass = (status) => {
     case 'open':
     case 'active':
     case 'accepted':
-      return 'bg-teal-50 text-teal-700 ring-1 ring-inset ring-teal-600/20';
+      return 'bg-emerald-500/15 text-emerald-300 ring-1 ring-inset ring-emerald-400/30';
     case 'in_progress':
     case 'pending':
-      return 'bg-electric-50 text-electric-700 ring-1 ring-inset ring-electric-600/20';
+      return 'bg-sunlight-400/15 text-sunlight-300 ring-1 ring-inset ring-sunlight-400/30';
     case 'completed':
-      return 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/20';
+      return 'bg-indigo-500/15 text-indigo-300 ring-1 ring-inset ring-indigo-400/30';
     case 'rejected':
     case 'suspended':
     case 'closed':
     case 'cancelled':
-      return 'bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-600/20';
+      return 'bg-rose-500/15 text-rose-300 ring-1 ring-inset ring-rose-400/30';
     default:
-      return 'bg-slate-100 text-slate-700';
+      return 'bg-white/10 text-zinc-300 ring-1 ring-inset ring-white/15';
   }
 };
 

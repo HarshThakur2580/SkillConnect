@@ -16,14 +16,14 @@ export default function Avatar({ src, name, size = 'md', className = '' }) {
       <img
         src={resolved}
         alt={name || 'User avatar'}
-        className={`rounded-full object-cover ring-2 ring-white ${sizes[size] || sizes.md} ${className}`}
+        className={`rounded-full object-cover ring-2 ring-white/20 ${sizes[size] || sizes.md} ${className}`}
       />
     );
   }
 
   return (
     <div
-      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-navy-800 font-semibold text-white ring-2 ring-white ${
+      className={`inline-flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-600 via-violet-600 to-amber-400 font-semibold text-white ring-2 ring-white/20 ${
         sizes[size] || sizes.md
       } ${className}`}
     >

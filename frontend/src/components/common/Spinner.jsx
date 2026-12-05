@@ -8,11 +8,11 @@ export default function Spinner({ size = 'md', label = 'Loading...' }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 py-10">
       <div
-        className={`animate-spin rounded-full border-slate-200 border-t-electric-600 ${
+        className={`animate-spin rounded-full border-white/15 border-t-sunlight-400 ${
           sizes[size] || sizes.md
         }`}
       />
-      {label && <p className="text-sm font-medium text-slate-500">{label}</p>}
+      {label && <p className="text-sm font-medium text-zinc-400">{label}</p>}
     </div>
   );
 }

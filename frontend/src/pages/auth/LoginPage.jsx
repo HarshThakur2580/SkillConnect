@@ -33,31 +33,43 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-md">
+    <div className="dark-surface relative flex min-h-screen flex-col justify-center overflow-hidden bg-black px-4 py-12 sm:px-6 lg:px-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-24 -top-24 h-96 w-96 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(253,224,71,0.16) 0%, rgba(245,158,11,0.04) 48%, transparent 72%)',
+          filter: 'blur(30px)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-md">
         <Link to="/" className="flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-800 text-white">
-            <Layers className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sunlight-300 p-[1.5px]">
+            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-black">
+              <Layers className="h-5 w-5 text-white" />
+            </div>
           </div>
-          <span className="text-2xl font-bold text-navy-800">
-            Skill<span className="text-electric-600">Connect</span>
+          <span className="text-2xl font-bold text-white">
+            Skill<span className="text-sunlight-300">Connect</span>
           </span>
         </Link>
-        <h1 className="mt-6 text-center text-2xl font-bold tracking-tight text-navy-800">
+        <h1 className="mt-6 text-center text-3xl font-bold tracking-tight text-white">
           Sign in to your account
         </h1>
-        <p className="mt-2 text-center text-sm text-slate-600">
+        <p className="mt-2 text-center text-sm text-zinc-400">
           New to SkillConnect?{' '}
-          <Link to="/register" className="font-semibold text-electric-600 hover:text-electric-700">
+          <Link to="/register" className="font-semibold text-sunlight-300 hover:text-sunlight-200">
             Create a student account
           </Link>
         </p>
       </div>
 
-      <div className="mx-auto mt-8 w-full max-w-md">
+      <div className="relative z-10 mx-auto mt-8 w-full max-w-md">
         <div className="card p-8">
           {error && (
-            <div className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="mb-5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
               {error}
             </div>
           )}
@@ -66,7 +78,7 @@ export default function LoginPage() {
             <div>
               <label className="label-text">Email address</label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-500" />
                 <input
                   type="email"
                   required
@@ -80,16 +92,18 @@ export default function LoginPage() {
 
             <div>
               <div className="mb-1.5 flex items-center justify-between">
-                <label className="text-sm font-medium text-slate-700">Password</label>
+                <label className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Password
+                </label>
                 <Link
                   to="/forgot-password"
-                  className="text-xs font-semibold text-electric-600 hover:text-electric-700"
+                  className="text-xs font-medium text-sunlight-300 hover:text-sunlight-200"
                 >
                   Forgot password?
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-zinc-500" />
                 <input
                   type="password"
                   required
@@ -101,14 +115,14 @@ export default function LoginPage() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full py-2.5">
+            <button type="submit" disabled={loading} className="btn-primary w-full py-3">
               {loading ? 'Signing in...' : 'Sign In'}
               {!loading && <ArrowRight className="h-4 w-4" />}
             </button>
           </form>
 
-          <div className="mt-6 rounded-lg bg-slate-50 p-3.5 text-xs text-slate-600">
-            <p className="font-semibold text-navy-800">Seeded Demo Accounts (if seeded):</p>
+          <div className="mt-6 rounded-xl border border-white/10 bg-black/60 p-4 text-xs text-zinc-400">
+            <p className="font-semibold text-sunlight-300">Demo Accounts (when seeded):</p>
             <p className="mt-1">Student: aarav@student.edu / Password123!</p>
             <p>Admin: admin@skillconnect.edu / Password123!</p>
           </div>

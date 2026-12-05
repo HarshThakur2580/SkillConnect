@@ -80,10 +80,10 @@ export default function DashboardLayout() {
           to={to}
           onClick={() => setSidebarOpen(false)}
           className={({ isActive }) =>
-            `flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            `flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all duration-200 ${
               isActive
-                ? 'bg-electric-600 text-white shadow-sm'
-                : 'text-slate-300 hover:bg-navy-700 hover:text-white'
+                ? 'bg-white text-black shadow-sun'
+                : 'text-zinc-400 hover:bg-white/10 hover:text-white'
             }`
           }
         >
@@ -92,7 +92,7 @@ export default function DashboardLayout() {
             {label}
           </span>
           {badge > 0 && (
-            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-teal-500 px-1.5 text-[11px] font-semibold text-white">
+            <span className="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full bg-sunlight-400 px-1.5 text-[11px] font-bold text-black">
               {badge > 99 ? '99+' : badge}
             </span>
           )}
@@ -102,22 +102,24 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <div className="dark-surface flex min-h-screen bg-black text-white">
       {/* Desktop Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-navy-800 text-white lg:flex">
-        <div className="flex h-16 items-center gap-2.5 border-b border-navy-700 px-5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-electric-600">
-            <Layers className="h-5 w-5 text-white" />
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-white/10 bg-obsidian-900 text-white lg:flex">
+        <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-sunlight-300 p-[1.5px]">
+            <div className="flex h-full w-full items-center justify-center rounded-[6px] bg-black">
+              <Layers className="h-4 w-4 text-white" />
+            </div>
           </div>
           <Link to="/dashboard" className="text-lg font-bold tracking-tight text-white">
-            Skill<span className="text-teal-400">Connect</span>
+            Skill<span className="text-sunlight-300">Connect</span>
           </Link>
         </div>
 
         <div className="px-3 pt-4">
           <Link
             to="/projects/create"
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-3 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-teal-500"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-sunlight-400 px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-black shadow-sm transition hover:bg-sunlight-300 hover:shadow-sun"
           >
             <Plus className="h-4 w-4" />
             New Project
@@ -126,17 +128,17 @@ export default function DashboardLayout() {
 
         {renderNavLinks()}
 
-        <div className="border-t border-navy-700 p-4">
+        <div className="border-t border-white/10 p-4">
           <div className="flex items-center gap-3">
             <Avatar src={user?.profileImage} name={user?.name} size="sm" />
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
-              <p className="truncate text-xs text-slate-400">{user?.college}</p>
+              <p className="truncate text-xs text-zinc-400">{user?.college}</p>
             </div>
           </div>
           <button
             onClick={handleLogout}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-navy-600 px-3 py-2 text-xs font-medium text-slate-300 transition hover:bg-navy-700 hover:text-white"
+            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-medium text-zinc-300 transition hover:border-white/40 hover:bg-white/5 hover:text-white"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -148,24 +150,24 @@ export default function DashboardLayout() {
       {sidebarOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-navy-900/60 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/80 backdrop-blur-sm"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative flex w-72 max-w-[80vw] flex-col bg-navy-800 text-white shadow-xl">
-            <div className="flex h-16 items-center justify-between border-b border-navy-700 px-5">
+          <aside className="relative flex w-72 max-w-[80vw] flex-col border-r border-white/10 bg-obsidian-900 text-white shadow-2xl">
+            <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
               <Link
                 to="/dashboard"
                 onClick={() => setSidebarOpen(false)}
                 className="flex items-center gap-2 text-lg font-bold"
               >
-                <Layers className="h-5 w-5 text-electric-400" />
+                <Layers className="h-5 w-5 text-sunlight-300" />
                 <span>
-                  Skill<span className="text-teal-400">Connect</span>
+                  Skill<span className="text-sunlight-300">Connect</span>
                 </span>
               </Link>
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-navy-700 hover:text-white"
+                className="rounded-lg p-1.5 text-zinc-400 hover:bg-white/10 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -174,17 +176,17 @@ export default function DashboardLayout() {
               <Link
                 to="/projects/create"
                 onClick={() => setSidebarOpen(false)}
-                className="flex w-full items-center justify-center gap-2 rounded-lg bg-teal-600 px-3 py-2.5 text-sm font-semibold text-white"
+                className="flex w-full items-center justify-center gap-2 rounded-full bg-sunlight-400 px-3 py-2.5 text-xs font-bold uppercase tracking-wider text-black"
               >
                 <Plus className="h-4 w-4" />
                 New Project
               </Link>
             </div>
             {renderNavLinks()}
-            <div className="border-t border-navy-700 p-4">
+            <div className="border-t border-white/10 p-4">
               <button
                 onClick={handleLogout}
-                className="flex w-full items-center justify-center gap-2 rounded-lg border border-navy-600 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-navy-700"
+                className="flex w-full items-center justify-center gap-2 rounded-full border border-white/15 px-3 py-2 text-xs font-medium text-zinc-300 hover:bg-white/5"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 Sign Out
@@ -195,21 +197,21 @@ export default function DashboardLayout() {
       )}
 
       {/* Main Content */}
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+      <div className="flex min-w-0 flex-1 flex-col bg-black">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-white/10 bg-black/80 px-4 backdrop-blur-xl sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setSidebarOpen(true)}
-              className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              className="rounded-lg p-2 text-zinc-400 hover:bg-white/10 hover:text-white lg:hidden"
               aria-label="Open navigation"
             >
               <Menu className="h-5 w-5" />
             </button>
             <div className="hidden sm:block">
-              <p className="text-xs font-medium uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-sunlight-400">
                 Workspace
               </p>
-              <p className="text-sm font-semibold text-navy-800">
+              <p className="text-sm font-semibold text-white">
                 {user?.course} · {user?.branch}
               </p>
             </div>
@@ -218,7 +220,7 @@ export default function DashboardLayout() {
           <div className="flex items-center gap-3">
             <Link
               to="/projects/create"
-              className="btn-primary hidden px-3.5 py-2 text-xs sm:inline-flex"
+              className="btn-primary hidden px-4 py-2 text-xs sm:inline-flex"
             >
               <Plus className="h-4 w-4" />
               Post Project
@@ -226,31 +228,31 @@ export default function DashboardLayout() {
 
             <Link
               to="/notifications"
-              className="relative rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-navy-800"
+              className="relative rounded-full border border-white/10 p-2 text-zinc-300 transition hover:border-sunlight-300/40 hover:bg-white/10 hover:text-white"
               aria-label="Notifications"
             >
-              <Bell className="h-5 w-5" />
+              <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
                 <span className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-teal-400 opacity-75" />
-                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-teal-600" />
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-sunlight-300 opacity-75" />
+                  <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-sunlight-400" />
                 </span>
               )}
             </Link>
 
             <Link
               to="/profile"
-              className="flex items-center gap-2.5 rounded-lg p-1 pr-2 transition hover:bg-slate-100"
+              className="flex items-center gap-2.5 rounded-full border border-white/10 p-1 pr-3 transition hover:border-white/25 hover:bg-white/5"
             >
               <Avatar src={user?.profileImage} name={user?.name} size="xs" />
-              <span className="hidden text-sm font-medium text-slate-700 md:inline">
+              <span className="hidden text-xs font-medium text-zinc-200 md:inline">
                 {user?.name?.split(' ')[0]}
               </span>
             </Link>
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7 sm:px-6 lg:px-8">
           <Outlet />
         </main>
       </div>

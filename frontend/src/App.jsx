@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchCurrentUser } from './features/auth/authSlice';
 
 import ToastContainer from './components/common/ToastContainer';
+import SunlightCursor from './components/common/SunlightCursor';
 import ProtectedRoute from './components/common/ProtectedRoute';
 import DashboardLayout from './layouts/DashboardLayout';
 
@@ -38,6 +39,7 @@ export default function App() {
 
   return (
     <BrowserRouter>
+      <SunlightCursor />
       <ToastContainer />
       <Routes>
         {/* Public Routes */}

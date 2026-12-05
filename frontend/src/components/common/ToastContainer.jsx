@@ -14,28 +14,28 @@ function ToastItem({ toast }) {
   }, [dispatch, toast.id]);
 
   const styles = {
-    success: 'border-teal-200 bg-white text-slate-900',
-    error: 'border-rose-200 bg-white text-slate-900',
-    info: 'border-electric-200 bg-white text-slate-900',
+    success: 'border-sunlight-400/40 bg-obsidian-850 text-white',
+    error: 'border-rose-500/40 bg-obsidian-850 text-white',
+    info: 'border-white/20 bg-obsidian-850 text-white',
   };
 
   const icons = {
-    success: <CheckCircle2 className="h-5 w-5 text-teal-600 shrink-0" />,
-    error: <AlertCircle className="h-5 w-5 text-rose-600 shrink-0" />,
-    info: <Info className="h-5 w-5 text-electric-600 shrink-0" />,
+    success: <CheckCircle2 className="h-5 w-5 shrink-0 text-sunlight-400" />,
+    error: <AlertCircle className="h-5 w-5 shrink-0 text-rose-400" />,
+    info: <Info className="h-5 w-5 shrink-0 text-indigo-400" />,
   };
 
   return (
     <div
-      className={`flex items-start gap-3 rounded-xl border p-4 shadow-lg transition-all ${
+      className={`flex items-start gap-3 rounded-2xl border p-4 shadow-2xl backdrop-blur-xl transition-all ${
         styles[toast.type] || styles.info
       }`}
     >
       {icons[toast.type] || icons.info}
-      <p className="text-sm font-medium leading-5 flex-1">{toast.message}</p>
+      <p className="flex-1 text-sm font-medium leading-5 text-zinc-100">{toast.message}</p>
       <button
         onClick={() => dispatch(removeToast(toast.id))}
-        className="text-slate-400 hover:text-slate-600 transition-colors"
+        className="text-zinc-400 transition-colors hover:text-white"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" />

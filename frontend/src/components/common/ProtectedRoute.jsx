@@ -8,7 +8,7 @@ export default function ProtectedRoute({ children, adminOnly = false }) {
 
   if (!initialized) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-black">
         <Spinner label="Checking your session..." />
       </div>
     );

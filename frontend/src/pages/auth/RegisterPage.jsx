@@ -52,29 +52,41 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="mx-auto w-full max-w-xl">
+    <div className="dark-surface relative flex min-h-screen flex-col justify-center overflow-hidden bg-black px-4 py-12 sm:px-6 lg:px-8">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(253,224,71,0.14) 0%, rgba(99,102,241,0.06) 48%, transparent 72%)',
+          filter: 'blur(30px)',
+        }}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-xl">
         <Link to="/" className="flex items-center justify-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-800 text-white">
-            <Layers className="h-5 w-5" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-sunlight-300 p-[1.5px]">
+            <div className="flex h-full w-full items-center justify-center rounded-[10px] bg-black">
+              <Layers className="h-5 w-5 text-white" />
+            </div>
           </div>
-          <span className="text-2xl font-bold text-navy-800">
-            Skill<span className="text-electric-600">Connect</span>
+          <span className="text-2xl font-bold text-white">
+            Skill<span className="text-sunlight-300">Connect</span>
           </span>
         </Link>
-        <h1 className="mt-6 text-center text-2xl font-bold tracking-tight text-navy-800">
+        <h1 className="mt-6 text-center text-3xl font-bold tracking-tight text-white">
           Create your student profile
         </h1>
-        <p className="mt-2 text-center text-sm text-slate-600">
+        <p className="mt-2 text-center text-sm text-zinc-400">
           Already have an account?{' '}
-          <Link to="/login" className="font-semibold text-electric-600 hover:text-electric-700">
+          <Link to="/login" className="font-semibold text-sunlight-300 hover:text-sunlight-200">
             Sign in
           </Link>
         </p>
 
         <div className="card mt-8 p-8">
           {(localError || error) && (
-            <div className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+            <div className="mb-5 rounded-xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-sm text-rose-300">
               {localError || error}
             </div>
           )}
@@ -182,7 +194,7 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <button type="submit" disabled={loading} className="btn-primary w-full py-2.5">
+            <button type="submit" disabled={loading} className="btn-primary w-full py-3">
               {loading ? 'Creating account...' : 'Create Account'}
               {!loading && <ArrowRight className="h-4 w-4" />}
             </button>
