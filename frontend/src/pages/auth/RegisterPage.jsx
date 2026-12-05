@@ -1,0 +1,194 @@
+import { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Layers, ArrowRight } from 'lucide-react';
+import { registerUser, clearAuthError } from '../../features/auth/authSlice';
+import { YEARS_OF_STUDY } from '../../utils/constants';
+import { useToast } from '../../hooks/useToast';
+
+export default function RegisterPage() {
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    college: '',
+    course: '',
+    branch: '',
+    year: '2nd Year',
+  });
+  const [localError, setLocalError] = useState('');
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const { loading, error, user } = useSelector((state) => state.auth);
+
+  useEffect(() => {
+    if (user) navigate('/dashboard', { replace: true });
+    return () => {
+      dispatch(clearAuthError());
+    };
+  }, [user, navigate, dispatch]);
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLocalError('');
+
+    if (form.password.length < 6) {
+      setLocalError('Password must be at least 6 characters long.');
+      return;
+    }
+    if (form.password !== form.confirmPassword) {
+      setLocalError('Passwords do not match.');
+      return;
+    }
+
+    const { confirmPassword, ...payload } = form;
+    const result = await dispatch(registerUser(payload));
+    if (registerUser.fulfilled.match(result)) {
+      toast.success('Account created! Welcome to SkillConnect.');
+    }
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col justify-center bg-slate-50 px-4 py-12 sm:px-6 lg:px-8">
+      <div className="mx-auto w-full max-w-xl">
+        <Link to="/" className="flex items-center justify-center gap-2.5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy-800 text-white">
+            <Layers className="h-5 w-5" />
+          </div>
+          <span className="text-2xl font-bold text-navy-800">
+            Skill<span className="text-electric-600">Connect</span>
+          </span>
+        </Link>
+        <h1 className="mt-6 text-center text-2xl font-bold tracking-tight text-navy-800">
+          Create your student profile
+        </h1>
+        <p className="mt-2 text-center text-sm text-slate-600">
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-electric-600 hover:text-electric-700">
+            Sign in
+          </Link>
+        </p>
+
+        <div className="card mt-8 p-8">
+          {(localError || error) && (
+            <div className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+              {localError || error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label className="label-text">Full Name</label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Aarav Sharma"
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="label-text">College Email</label>
+                <input
+                  type="email"
+                  required
+                  value={form.email}
+                  onChange={(e) => setForm({ ...form, email: e.target.value })}
+                  placeholder="aarav@university.edu"
+                  className="input-field"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="label-text">College / University</label>
+              <input
+                type="text"
+                required
+                value={form.college}
+                onChange={(e) => setForm({ ...form, college: e.target.value })}
+                placeholder="MIT Institute of Technology"
+                className="input-field"
+              />
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-3">
+              <div>
+                <label className="label-text">Course</label>
+                <input
+                  type="text"
+                  required
+                  value={form.course}
+                  onChange={(e) => setForm({ ...form, course: e.target.value })}
+                  placeholder="B.Tech / B.S."
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="label-text">Branch / Major</label>
+                <input
+                  type="text"
+                  required
+                  value={form.branch}
+                  onChange={(e) => setForm({ ...form, branch: e.target.value })}
+                  placeholder="Computer Science"
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="label-text">Year of Study</label>
+                <select
+                  value={form.year}
+                  onChange={(e) => setForm({ ...form, year: e.target.value })}
+                  className="input-field"
+                >
+                  {YEARS_OF_STUDY.map((y) => (
+                    <option key={y} value={y}>
+                      {y}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+
+            <div className="grid gap-5 sm:grid-cols-2">
+              <div>
+                <label className="label-text">Password</label>
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={form.password}
+                  onChange={(e) => setForm({ ...form, password: e.target.value })}
+                  placeholder="Min. 6 characters"
+                  className="input-field"
+                />
+              </div>
+              <div>
+                <label className="label-text">Confirm Password</label>
+                <input
+                  type="password"
+                  required
+                  value={form.confirmPassword}
+                  onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+                  placeholder="Repeat password"
+                  className="input-field"
+                />
+              </div>
+            </div>
+
+            <button type="submit" disabled={loading} className="btn-primary w-full py-2.5">
+              {loading ? 'Creating account...' : 'Create Account'}
+              {!loading && <ArrowRight className="h-4 w-4" />}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
