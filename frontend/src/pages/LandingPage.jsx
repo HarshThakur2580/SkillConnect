@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react';
 import api from '../services/api';
+import FloatingNavbar from '../components/common/FloatingNavbar';
 
 const FALLBACK_CARDS = [
   {
@@ -260,54 +261,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      {/* Top Glass Navbar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/" className="group flex items-center gap-2.5">
-            <div className="relative flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 via-violet-500 to-sunlight-300 p-[1.5px]">
-              <div className="flex h-full w-full items-center justify-center rounded-[7px] bg-black">
-                <Layers className="h-4 w-4 text-white transition-transform duration-300 group-hover:scale-110" />
-              </div>
-            </div>
-            <span className="text-xl font-bold tracking-tight text-white">
-              Skill<span className="text-sunlight-300">Connect</span>
-            </span>
-          </Link>
-
-          <nav className="hidden items-center gap-8 text-sm font-medium text-zinc-400 md:flex">
-            <a href="#projects-showcase" className="transition hover:text-white">
-              Projects
-            </a>
-            <a href="#how-we-build" className="transition hover:text-white">
-              How It Works
-            </a>
-            <a href="#popular-skills" className="transition hover:text-white">
-              Skills
-            </a>
-            <a href="#testimonials" className="transition hover:text-white">
-              Stories
-            </a>
-            <Link to="/students" className="transition hover:text-white">
-              Students
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-4">
-            {!user && (
-              <Link
-                to="/login"
-                className="hidden text-sm font-medium text-zinc-300 transition hover:text-white sm:inline"
-              >
-                Log in
-              </Link>
-            )}
-            <Link to={user ? '/dashboard' : '/register'} className="btn-primary px-5 py-2 text-xs sm:text-sm">
-              {user ? 'Dashboard' : 'Get Started'}
-              <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <FloatingNavbar mode="public" />
 
       {/* Hero Section with Volumetric Sunlight Beam (Reference 00:14-00:16) */}
       <section className="relative flex min-h-[88vh] flex-col justify-between overflow-hidden border-b border-white/10 bg-black px-4 pb-16 pt-24 sm:px-6 lg:px-8">

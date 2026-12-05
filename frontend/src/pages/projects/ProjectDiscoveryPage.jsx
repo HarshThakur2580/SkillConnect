@@ -334,7 +334,7 @@ export default function ProjectDiscoveryPage() {
 
       {/* Join Request Modal */}
       {joinTarget && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-navy-900/50 p-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm">
           <div className="card w-full max-w-md p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-bold text-navy-800">Request to Join Project</h3>

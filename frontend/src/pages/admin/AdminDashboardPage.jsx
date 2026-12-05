@@ -98,7 +98,7 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-navy-800 text-teal-400">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-sunlight-400/30 bg-sunlight-400/15 text-sunlight-400">
           <ShieldCheck className="h-6 w-6" />
         </div>
         <div>
