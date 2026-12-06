@@ -8,6 +8,11 @@ backend/node_modules/
 backend/.env
 frontend/.env
 .env.local
+backend/.env.local
+frontend/.env.local
+.vercel
+backend/.vercel
+frontend/.vercel
 
 # Build outputs
 frontend/dist/

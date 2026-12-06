@@ -23,9 +23,9 @@ const seedDatabase = async ({ silent = false } = {}) => {
 
   const usersData = [
     {
-      name: 'Admin User',
-      email: 'admin@skillconnect.edu',
-      password: 'Password123!',
+      name: process.env.ADMIN_NAME || 'Admin User',
+      email: (process.env.ADMIN_EMAIL || 'admin@skillconnect.edu').toLowerCase().trim(),
+      password: process.env.ADMIN_PASSWORD || 'Password123!',
       college: 'SkillConnect Platform',
       course: 'Administration',
       branch: 'Operations',

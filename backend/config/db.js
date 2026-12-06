@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { ensureAdminUser } = require('../utils/ensureAdmin');
 
 let memoryServer = null;
 let cachedPromise = null;
@@ -28,6 +29,7 @@ const connectDB = async () => {
 
     const conn = await cachedPromise;
     console.log(`MongoDB connected: ${conn.connection.host}`);
+    await ensureAdminUser();
     return conn;
   } catch (error) {
     cachedPromise = null;
