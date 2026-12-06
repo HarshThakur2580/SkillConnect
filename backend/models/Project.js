@@ -111,6 +111,29 @@ const reportSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const reviewSchema = new mongoose.Schema(
+  {
+    user: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
+      required: true,
+    },
+    rating: {
+      type: Number,
+      required: true,
+      min: 1,
+      max: 5,
+    },
+    comment: {
+      type: String,
+      trim: true,
+      maxlength: [800, 'Feedback cannot exceed 800 characters'],
+      default: '',
+    },
+  },
+  { timestamps: true }
+);
+
 const projectSchema = new mongoose.Schema(
   {
     title: {
@@ -208,6 +231,10 @@ const projectSchema = new mongoose.Schema(
       type: [reportSchema],
       default: [],
     },
+    reviews: {
+      type: [reviewSchema],
+      default: [],
+    },
   },
   {
     timestamps: true,
@@ -223,6 +250,16 @@ projectSchema.index({ creator: 1 });
 projectSchema.virtual('availablePositions').get(function () {
   const count = Array.isArray(this.members) ? this.members.length : 0;
   return Math.max(0, this.teamSize - count);
+});
+
+projectSchema.virtual('reviewCount').get(function () {
+  return Array.isArray(this.reviews) ? this.reviews.length : 0;
+});
+
+projectSchema.virtual('averageRating').get(function () {
+  if (!Array.isArray(this.reviews) || this.reviews.length === 0) return 0;
+  const total = this.reviews.reduce((sum, r) => sum + (Number(r.rating) || 0), 0);
+  return Math.round((total / this.reviews.length) * 10) / 10;
 });
 
 module.exports = mongoose.model('Project', projectSchema);

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
-import { ArrowLeft, Plus, Upload, Save } from 'lucide-react';
+import { ArrowLeft, Plus, Minus, Upload, Save } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import Spinner from '../../components/common/Spinner';
 import { PROJECT_CATEGORIES, PROJECT_STATUSES, TEAM_ROLES } from '../../utils/constants';
@@ -17,6 +17,7 @@ export default function ProjectFormPage() {
   const [imageFile, setImageFile] = useState(null);
   const [skillInput, setSkillInput] = useState('');
   const [roleInput, setRoleInput] = useState('');
+  const [minTeamSize, setMinTeamSize] = useState(2);
 
   const [form, setForm] = useState({
     title: '',
@@ -35,13 +36,15 @@ export default function ProjectFormPage() {
       .get(`/projects/${id}`)
       .then(({ data }) => {
         const p = data.project;
+        const memberCount = Array.isArray(p.members) ? p.members.length : 1;
+        setMinTeamSize(Math.max(2, memberCount));
         setForm({
           title: p.title || '',
           description: p.description || '',
           category: p.category || 'Web Development',
           requiredSkills: p.requiredSkills || [],
           requiredRoles: p.requiredRoles || [],
-          teamSize: p.teamSize || 4,
+          teamSize: Math.max(2, Number(p.teamSize) || 4),
           deadline: p.deadline ? new Date(p.deadline).toISOString().split('T')[0] : '',
           status: p.status || 'open',
         });
@@ -71,6 +74,12 @@ export default function ProjectFormPage() {
     setRoleInput('');
   };
 
+  const clampTeamSize = (val) => {
+    const parsed = parseInt(val, 10);
+    if (!Number.isFinite(parsed)) return minTeamSize;
+    return Math.min(20, Math.max(minTeamSize, parsed));
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (form.requiredSkills.length === 0) {
@@ -78,14 +87,17 @@ export default function ProjectFormPage() {
       return;
     }
 
+    const validTeamSize = clampTeamSize(form.teamSize);
+    const payload = { ...form, teamSize: validTeamSize };
+
     setSaving(true);
     try {
       let projectId = id;
       if (isEdit) {
-        await api.put(`/projects/${id}`, form);
+        await api.put(`/projects/${id}`, payload);
         toast.success('Project updated successfully.');
       } else {
-        const { data } = await api.post('/projects', form);
+        const { data } = await api.post('/projects', payload);
         projectId = data.project._id;
         toast.success('Project published successfully!');
       }
@@ -170,16 +182,57 @@ export default function ProjectFormPage() {
             </select>
           </div>
           <div>
-            <label className="label-text">Team Size</label>
-            <input
-              type="number"
-              min={2}
-              max={20}
-              required
-              value={form.teamSize}
-              onChange={(e) => setForm({ ...form, teamSize: Number(e.target.value) })}
-              className="input-field"
-            />
+            <label className="label-text">Team Size ({minTeamSize}–20)</label>
+            <div className="flex items-center overflow-hidden rounded-xl border border-white/15 bg-obsidian-900 focus-within:border-sunlight-400/80 focus-within:ring-2 focus-within:ring-sunlight-400/20">
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    teamSize: Math.max(minTeamSize, (parseInt(prev.teamSize, 10) || minTeamSize) - 1),
+                  }))
+                }
+                disabled={(parseInt(form.teamSize, 10) || minTeamSize) <= minTeamSize}
+                aria-label="Decrease team size"
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Minus className="h-4 w-4" />
+              </button>
+              <input
+                type="text"
+                inputMode="numeric"
+                value={form.teamSize}
+                onChange={(e) => {
+                  const digits = e.target.value.replace(/[^0-9]/g, '');
+                  if (digits === '') {
+                    setForm({ ...form, teamSize: '' });
+                  } else {
+                    const num = Math.min(20, parseInt(digits, 10));
+                    setForm({ ...form, teamSize: num });
+                  }
+                }}
+                onBlur={() =>
+                  setForm((prev) => ({ ...prev, teamSize: clampTeamSize(prev.teamSize) }))
+                }
+                aria-label="Team size"
+                className="w-full bg-transparent py-2 text-center text-sm font-semibold text-white focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setForm((prev) => ({
+                    ...prev,
+                    teamSize: Math.min(20, (parseInt(prev.teamSize, 10) || minTeamSize) + 1),
+                  }))
+                }
+                disabled={(parseInt(form.teamSize, 10) || minTeamSize) >= 20}
+                aria-label="Increase team size"
+                className="flex h-10 w-10 shrink-0 items-center justify-center text-zinc-300 transition hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <Plus className="h-4 w-4" />
+              </button>
+            </div>
+            <p className="mt-1 text-[11px] text-zinc-500">Includes you as Team Leader</p>
           </div>
           <div>
             <label className="label-text">Application Deadline</label>

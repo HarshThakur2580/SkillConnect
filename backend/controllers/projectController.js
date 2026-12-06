@@ -151,7 +151,8 @@ const getProjectById = async (req, res, next) => {
       .populate('members.user', 'name email college branch year profileImage skills')
       .populate('milestones.assignedTo', 'name profileImage')
       .populate('activities.user', 'name profileImage')
-      .populate('announcements.author', 'name profileImage');
+      .populate('announcements.author', 'name profileImage')
+      .populate('reviews.user', 'name college profileImage');
 
     if (!project) {
       return res.status(404).json({ success: false, message: 'Project not found.' });
@@ -301,6 +302,18 @@ const updateProject = async (req, res, next) => {
         project[field] = req.body[field];
       }
     });
+
+    if (req.body.teamSize !== undefined) {
+      const parsedSize = parseInt(req.body.teamSize, 10);
+      const minAllowed = Math.max(2, project.members.length);
+      if (!Number.isFinite(parsedSize) || parsedSize < minAllowed || parsedSize > 20) {
+        return res.status(400).json({
+          success: false,
+          message: `Team size must be between ${minAllowed} and 20.`,
+        });
+      }
+      project.teamSize = parsedSize;
+    }
 
     project.activities.unshift({
       user: req.user._id,
@@ -633,6 +646,114 @@ const reportProject = async (req, res, next) => {
   }
 };
 
+// POST /api/projects/:id/reviews
+const addOrUpdateReview = async (req, res, next) => {
+  try {
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found.' });
+    }
+
+    const rating = Number(req.body.rating);
+    const comment = String(req.body.comment || '').trim();
+
+    if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please select a star rating between 1 and 5.',
+      });
+    }
+
+    const existing = project.reviews.find(
+      (r) => r.user.toString() === req.user._id.toString()
+    );
+
+    if (existing) {
+      existing.rating = Math.round(rating);
+      existing.comment = comment;
+    } else {
+      project.reviews.unshift({
+        user: req.user._id,
+        rating: Math.round(rating),
+        comment,
+      });
+
+      if (project.creator.toString() !== req.user._id.toString()) {
+        const io = req.app.get('io');
+        await createNotification(
+          {
+            recipient: project.creator,
+            sender: req.user._id,
+            message: `${req.user.name} rated "${project.title}" ${Math.round(rating)}/5 stars.`,
+            type: 'system',
+            link: `/projects/${project._id}`,
+          },
+          io
+        );
+      }
+    }
+
+    await project.save();
+
+    const populated = await Project.findById(project._id).populate(
+      'reviews.user',
+      'name college profileImage'
+    );
+    const obj = populated.toObject({ virtuals: true });
+
+    res.status(existing ? 200 : 201).json({
+      success: true,
+      message: existing ? 'Your rating and feedback have been updated.' : 'Thank you for rating this project!',
+      reviews: obj.reviews,
+      averageRating: obj.averageRating,
+      reviewCount: obj.reviewCount,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// DELETE /api/projects/:id/reviews/:reviewId
+const deleteReview = async (req, res, next) => {
+  try {
+    const project = await Project.findById(req.params.id);
+    if (!project) {
+      return res.status(404).json({ success: false, message: 'Project not found.' });
+    }
+
+    const review = project.reviews.id(req.params.reviewId);
+    if (!review) {
+      return res.status(404).json({ success: false, message: 'Review not found.' });
+    }
+
+    if (review.user.toString() !== req.user._id.toString() && req.user.role !== 'admin') {
+      return res.status(403).json({
+        success: false,
+        message: 'Not authorized to delete this review.',
+      });
+    }
+
+    review.deleteOne();
+    await project.save();
+
+    const populated = await Project.findById(project._id).populate(
+      'reviews.user',
+      'name college profileImage'
+    );
+    const obj = populated.toObject({ virtuals: true });
+
+    res.json({
+      success: true,
+      message: 'Review removed.',
+      reviews: obj.reviews,
+      averageRating: obj.averageRating,
+      reviewCount: obj.reviewCount,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getProjects,
   getRecommendedProjects,
@@ -647,4 +768,6 @@ module.exports = {
   toggleMilestone,
   postAnnouncement,
   reportProject,
+  addOrUpdateReview,
+  deleteReview,
 };

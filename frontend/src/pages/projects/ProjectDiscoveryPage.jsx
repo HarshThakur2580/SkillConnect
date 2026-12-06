@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { Search, Compass, Users, Plus, Send, X, CheckCircle2 } from 'lucide-react';
+import { Search, Compass, Users, Plus, Send, X, CheckCircle2, Star } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import Spinner from '../../components/common/Spinner';
 import EmptyState from '../../components/common/EmptyState';
@@ -236,6 +236,12 @@ export default function ProjectDiscoveryPage() {
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="badge bg-navy-50 text-navy-700">{project.category}</span>
                       <div className="flex items-center gap-1.5">
+                        {project.reviewCount > 0 && (
+                          <span className="badge bg-sunlight-400/15 text-sunlight-300 ring-1 ring-inset ring-sunlight-400/30">
+                            <Star className="h-3 w-3 fill-sunlight-400 text-sunlight-400" />
+                            {Number(project.averageRating).toFixed(1)}
+                          </span>
+                        )}
                         <MatchBadge percentage={project.matchInfo?.matchPercentage} />
                         <span className={`badge ${getStatusBadgeClass(project.status)}`}>
                           {formatStatusLabel(project.status)}

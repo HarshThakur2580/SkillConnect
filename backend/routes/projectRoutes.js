@@ -14,6 +14,8 @@ const {
   toggleMilestone,
   postAnnouncement,
   reportProject,
+  addOrUpdateReview,
+  deleteReview,
 } = require('../controllers/projectController');
 const { protect, optionalAuth } = require('../middleware/authMiddleware');
 const { validateRequest } = require('../middleware/errorMiddleware');
@@ -53,5 +55,7 @@ router.post('/:id/milestones', protect, addMilestone);
 router.patch('/:id/milestones/:milestoneId', protect, toggleMilestone);
 router.post('/:id/announcements', protect, postAnnouncement);
 router.post('/:id/report', protect, reportProject);
+router.post('/:id/reviews', protect, addOrUpdateReview);
+router.delete('/:id/reviews/:reviewId', protect, deleteReview);
 
 module.exports = router;

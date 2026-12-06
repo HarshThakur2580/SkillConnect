@@ -131,12 +131,6 @@ export default function LoginPage() {
                 {!loading && <ArrowRight className="h-4 w-4" />}
               </button>
             </form>
-
-            <div className="mt-6 rounded-xl border border-white/10 bg-black/60 p-4 text-xs text-zinc-400">
-              <p className="font-semibold text-sunlight-300">Demo Accounts (when seeded):</p>
-              <p className="mt-1">Student: aarav@student.edu / Password123!</p>
-              <p>Admin: admin@skillconnect.edu / Password123!</p>
-            </div>
           </div>
         </div>
       </div>

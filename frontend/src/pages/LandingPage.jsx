@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import api from '../services/api';
 import FloatingNavbar from '../components/common/FloatingNavbar';
+import StarRating from '../components/common/StarRating';
 
 const FALLBACK_CARDS = [
   {
@@ -223,6 +224,10 @@ export default function LandingPage() {
     featuredProjects: [],
     popularSkills: [],
   });
+  const [platformFeedback, setPlatformFeedback] = useState({
+    items: [],
+    summary: { averageRating: 0, totalReviews: 0 },
+  });
 
   useEffect(() => {
     let active = true;
@@ -234,6 +239,18 @@ export default function LandingPage() {
             stats: data.stats,
             featuredProjects: data.featuredProjects || [],
             popularSkills: data.popularSkills || [],
+          });
+        }
+      })
+      .catch(() => {});
+
+    api
+      .get('/feedback?limit=6')
+      .then(({ data }) => {
+        if (active && data.success) {
+          setPlatformFeedback({
+            items: data.feedback || [],
+            summary: data.summary || { averageRating: 0, totalReviews: 0 },
           });
         }
       })
@@ -723,33 +740,79 @@ export default function LandingPage() {
             />
           </div>
 
-          {/* Sample/Demo Student Stories */}
+          {/* Live Student Ratings & Feedback (falls back to labeled sample stories when none submitted yet) */}
           <div id="testimonials" className="mt-24">
             <div className="mx-auto max-w-2xl text-center">
-              <span className="inline-flex items-center rounded-full border border-sunlight-400/30 bg-sunlight-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sunlight-300">
-                Sample / Demo Testimonials
-              </span>
+              {platformFeedback.items.length > 0 ? (
+                <div className="inline-flex items-center gap-2 rounded-full border border-sunlight-400/35 bg-sunlight-400/10 px-4 py-1.5 text-xs font-semibold text-sunlight-300">
+                  <StarRating
+                    value={platformFeedback.summary.averageRating}
+                    readOnly
+                    size="xs"
+                    showValue
+                  />
+                  <span>
+                    · {platformFeedback.summary.totalReviews} Verified Student{' '}
+                    {platformFeedback.summary.totalReviews === 1 ? 'Review' : 'Reviews'}
+                  </span>
+                </div>
+              ) : (
+                <span className="inline-flex items-center rounded-full border border-sunlight-400/30 bg-sunlight-400/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-sunlight-300">
+                  Sample / Demo Testimonials
+                </span>
+              )}
               <h2 className="mt-4 text-3xl font-bold tracking-tight text-white">
                 How Student Teams Ship Faster
               </h2>
+              <p className="mt-2 text-sm text-zinc-400">
+                {platformFeedback.items.length > 0
+                  ? 'Real ratings and feedback shared by students using SkillConnect.'
+                  : 'Sign in to leave the first live rating and feedback from your dashboard.'}
+              </p>
             </div>
 
             <div className="mt-10 grid gap-5 md:grid-cols-3">
-              {SAMPLE_TESTIMONIALS.map((item) => (
-                <div
-                  key={item.name}
-                  className="card-hover flex flex-col justify-between p-6"
-                >
-                  <div>
-                    <Quote className="h-6 w-6 text-sunlight-400/60" />
-                    <p className="mt-4 text-sm leading-6 text-zinc-300">"{item.quote}"</p>
-                  </div>
-                  <div className="mt-6 border-t border-white/10 pt-4">
-                    <p className="text-sm font-semibold text-white">{item.name}</p>
-                    <p className="text-xs text-zinc-500">{item.role}</p>
-                  </div>
-                </div>
-              ))}
+              {platformFeedback.items.length > 0
+                ? platformFeedback.items.slice(0, 6).map((item) => (
+                    <div
+                      key={item._id}
+                      className="card-hover flex flex-col justify-between p-6"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2">
+                          <StarRating value={item.rating} readOnly size="sm" />
+                          <span className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-300">
+                            {item.category}
+                          </span>
+                        </div>
+                        <p className="mt-4 text-sm leading-6 text-zinc-300">"{item.message}"</p>
+                      </div>
+                      <div className="mt-6 border-t border-white/10 pt-4">
+                        <p className="text-sm font-semibold text-white">
+                          {item.user?.name || 'SkillConnect Student'}
+                        </p>
+                        <p className="text-xs text-zinc-500">
+                          {[item.user?.branch, item.user?.college].filter(Boolean).join(' · ') ||
+                            'Verified Member'}
+                        </p>
+                      </div>
+                    </div>
+                  ))
+                : SAMPLE_TESTIMONIALS.map((item) => (
+                    <div
+                      key={item.name}
+                      className="card-hover flex flex-col justify-between p-6"
+                    >
+                      <div>
+                        <Quote className="h-6 w-6 text-sunlight-400/60" />
+                        <p className="mt-4 text-sm leading-6 text-zinc-300">"{item.quote}"</p>
+                      </div>
+                      <div className="mt-6 border-t border-white/10 pt-4">
+                        <p className="text-sm font-semibold text-white">{item.name}</p>
+                        <p className="text-xs text-zinc-500">{item.role}</p>
+                      </div>
+                    </div>
+                  ))}
             </div>
           </div>
         </div>

@@ -15,11 +15,14 @@ import {
   Sparkles,
   UsersRound,
   Activity,
+  Star,
+  Trash2,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import Spinner from '../../components/common/Spinner';
 import Avatar from '../../components/common/Avatar';
 import MatchBadge from '../../components/common/MatchBadge';
+import StarRating from '../../components/common/StarRating';
 import {
   formatStatusLabel,
   getStatusBadgeClass,
@@ -43,6 +46,10 @@ export default function ProjectDetailPage() {
   const [joinRole, setJoinRole] = useState('');
   const [joinMessage, setJoinMessage] = useState('');
   const [showJoinBox, setShowJoinBox] = useState(false);
+
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   const loadProject = async () => {
     try {
@@ -159,6 +166,48 @@ export default function ProjectDetailPage() {
     }
   };
 
+  const handleReviewSubmit = async (e) => {
+    e.preventDefault();
+    if (!reviewRating) {
+      toast.error('Please select a star rating.');
+      return;
+    }
+    setSubmittingReview(true);
+    try {
+      const { data } = await api.post(`/projects/${id}/reviews`, {
+        rating: reviewRating,
+        comment: reviewComment,
+      });
+      setProject((prev) => ({
+        ...prev,
+        reviews: data.reviews,
+        averageRating: data.averageRating,
+        reviewCount: data.reviewCount,
+      }));
+      setReviewComment('');
+      toast.success(data.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setSubmittingReview(false);
+    }
+  };
+
+  const handleDeleteReview = async (reviewId) => {
+    try {
+      const { data } = await api.delete(`/projects/${id}/reviews/${reviewId}`);
+      setProject((prev) => ({
+        ...prev,
+        reviews: data.reviews,
+        averageRating: data.averageRating,
+        reviewCount: data.reviewCount,
+      }));
+      toast.success(data.message);
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -208,6 +257,12 @@ export default function ProjectDetailPage() {
                 {formatStatusLabel(project.status)}
               </span>
               <MatchBadge percentage={project.matchInfo?.matchPercentage} />
+              {project.reviewCount > 0 && (
+                <span className="badge bg-sunlight-400/15 text-sunlight-300 ring-1 ring-inset ring-sunlight-400/30">
+                  <Star className="h-3 w-3 fill-sunlight-400 text-sunlight-400" />
+                  {Number(project.averageRating).toFixed(1)} ({project.reviewCount})
+                </span>
+              )}
             </div>
             {project.deadline && (
               <span className="flex items-center gap-1.5 text-xs text-slate-500">
@@ -457,6 +512,109 @@ export default function ProjectDetailPage() {
                     <p className="mt-1 text-sm text-slate-700">{a.message}</p>
                   </div>
                 ))
+              )}
+            </div>
+          </div>
+
+          {/* Ratings & Feedback */}
+          <div className="card p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 text-base font-bold text-navy-800">
+                <Star className="h-4 w-4 fill-sunlight-400 text-sunlight-400" />
+                Project Ratings &amp; Feedback
+              </h2>
+              {project.reviewCount > 0 ? (
+                <div className="flex items-center gap-2">
+                  <StarRating value={project.averageRating} readOnly size="sm" showValue />
+                  <span className="text-xs text-zinc-400">
+                    ({project.reviewCount} review{project.reviewCount === 1 ? '' : 's'})
+                  </span>
+                </div>
+              ) : (
+                <span className="text-xs text-zinc-400">No ratings yet</span>
+              )}
+            </div>
+
+            {user && (
+              <form
+                onSubmit={handleReviewSubmit}
+                className="mt-4 space-y-3 rounded-2xl border border-white/10 bg-black/50 p-4"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                    Your Rating
+                  </span>
+                  <StarRating value={reviewRating} onChange={setReviewRating} size="md" />
+                </div>
+                <textarea
+                  rows={2}
+                  value={reviewComment}
+                  onChange={(e) => setReviewComment(e.target.value)}
+                  placeholder="Share constructive feedback on this project idea, stack, or collaboration..."
+                  className="input-field"
+                />
+                <div className="flex justify-end">
+                  <button type="submit" disabled={submittingReview} className="btn-primary px-4 py-2 text-xs">
+                    {submittingReview ? 'Submitting...' : 'Submit Rating & Feedback'}
+                  </button>
+                </div>
+              </form>
+            )}
+
+            <div className="mt-4 space-y-3">
+              {(project.reviews || []).length === 0 ? (
+                <p className="text-xs text-slate-400">
+                  Be the first to rate this project and leave feedback.
+                </p>
+              ) : (
+                project.reviews.map((rev) => {
+                  const canDelete =
+                    user &&
+                    ((rev.user?._id || rev.user) === user._id || user.role === 'admin');
+                  return (
+                    <div
+                      key={rev._id}
+                      className="rounded-xl border border-white/10 bg-obsidian-900 p-4"
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <Avatar
+                            src={rev.user?.profileImage}
+                            name={rev.user?.name}
+                            size="xs"
+                          />
+                          <div>
+                            <p className="text-sm font-semibold text-white">
+                              {rev.user?.name || 'Student'}
+                            </p>
+                            <p className="text-[11px] text-zinc-400">
+                              {rev.user?.college || ''}{' '}
+                              {rev.createdAt
+                                ? `· ${new Date(rev.createdAt).toLocaleDateString()}`
+                                : ''}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <StarRating value={rev.rating} readOnly size="xs" />
+                          {canDelete && (
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteReview(rev._id)}
+                              className="text-zinc-500 transition hover:text-rose-400"
+                              title="Delete review"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                      {rev.comment && (
+                        <p className="mt-2.5 text-sm leading-6 text-zinc-300">{rev.comment}</p>
+                      )}
+                    </div>
+                  );
+                })
               )}
             </div>
           </div>

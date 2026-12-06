@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import Spinner from '../../components/common/Spinner';
+import StarRating from '../../components/common/StarRating';
 import { formatStatusLabel, getStatusBadgeClass } from '../../utils/constants';
 import { useToast } from '../../hooks/useToast';
 
@@ -23,6 +24,8 @@ export default function AdminDashboardPage() {
   const [users, setUsers] = useState([]);
   const [projects, setProjects] = useState([]);
   const [reports, setReports] = useState([]);
+  const [feedbackList, setFeedbackList] = useState([]);
+  const [feedbackSummary, setFeedbackSummary] = useState({ averageRating: 0, totalReviews: 0 });
   const [userSearch, setUserSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const toast = useToast();
@@ -49,8 +52,14 @@ export default function AdminDashboardPage() {
     setReports(data.reports || []);
   };
 
+  const loadFeedback = async () => {
+    const { data } = await api.get('/feedback?limit=50');
+    setFeedbackList(data.feedback || []);
+    setFeedbackSummary(data.summary || { averageRating: 0, totalReviews: 0 });
+  };
+
   useEffect(() => {
-    Promise.all([loadOverview(), loadUsers(''), loadProjects(), loadReports()])
+    Promise.all([loadOverview(), loadUsers(''), loadProjects(), loadReports(), loadFeedback()])
       .catch((err) => toast.error(getErrorMessage(err, 'Failed to load admin console.')))
       .finally(() => setLoading(false));
   }, []);
@@ -88,6 +97,17 @@ export default function AdminDashboardPage() {
       toast.success(data.message);
       loadReports();
       loadOverview();
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    }
+  };
+
+  const handleDeleteFeedback = async (feedbackId) => {
+    if (!window.confirm('Delete this feedback entry?')) return;
+    try {
+      const { data } = await api.delete(`/feedback/${feedbackId}`);
+      toast.success(data.message);
+      loadFeedback();
     } catch (error) {
       toast.error(getErrorMessage(error));
     }
@@ -136,6 +156,7 @@ export default function AdminDashboardPage() {
           { key: 'users', label: `Students (${users.length})` },
           { key: 'projects', label: `Projects (${projects.length})` },
           { key: 'reports', label: `Reported Content (${reports.length})` },
+          { key: 'feedback', label: `Ratings & Feedback (${feedbackList.length})` },
         ].map((t) => (
           <button
             key={t.key}
@@ -352,6 +373,61 @@ export default function AdminDashboardPage() {
                 </div>
               </div>
             ))
+          )}
+        </div>
+      )}
+      {/* Ratings & Feedback */}
+      {tab === 'feedback' && (
+        <div className="space-y-4">
+          <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                Platform Average Rating
+              </p>
+              <div className="mt-1 flex items-center gap-2.5">
+                <span className="text-2xl font-bold text-white">
+                  {feedbackSummary.averageRating ? feedbackSummary.averageRating.toFixed(1) : '—'}
+                </span>
+                <StarRating value={feedbackSummary.averageRating} readOnly size="md" />
+              </div>
+            </div>
+            <span className="text-xs text-zinc-400">
+              {feedbackSummary.totalReviews} total submission
+              {feedbackSummary.totalReviews === 1 ? '' : 's'}
+            </span>
+          </div>
+
+          {feedbackList.length === 0 ? (
+            <div className="card p-8 text-center text-sm text-slate-500">
+              No student ratings or feedback submitted yet.
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {feedbackList.map((fb) => (
+                <div
+                  key={fb._id}
+                  className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <p className="font-semibold text-navy-800">{fb.user?.name || 'Student'}</p>
+                      <StarRating value={fb.rating} readOnly size="xs" />
+                      <span className="badge bg-white/10 text-zinc-300">{fb.category}</span>
+                    </div>
+                    <p className="mt-1.5 text-sm text-zinc-300">"{fb.message}"</p>
+                    <p className="mt-1 text-xs text-zinc-500">
+                      {fb.user?.college || ''} · {new Date(fb.createdAt).toLocaleString()}
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleDeleteFeedback(fb._id)}
+                    className="btn-danger shrink-0 px-3 py-1.5 text-xs"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              ))}
+            </div>
           )}
         </div>
       )}

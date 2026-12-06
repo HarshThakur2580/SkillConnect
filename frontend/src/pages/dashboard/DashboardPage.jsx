@@ -10,18 +10,45 @@ import {
   Sparkles,
   CheckCircle2,
   Plus,
+  Star,
+  Send,
 } from 'lucide-react';
 import api, { getErrorMessage } from '../../services/api';
 import Spinner from '../../components/common/Spinner';
 import Avatar from '../../components/common/Avatar';
 import MatchBadge from '../../components/common/MatchBadge';
+import StarRating from '../../components/common/StarRating';
 import { useToast } from '../../hooks/useToast';
 
 export default function DashboardPage() {
   const { user } = useSelector((state) => state.auth);
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [feedbackForm, setFeedbackForm] = useState({
+    rating: 5,
+    category: 'Platform Experience',
+    message: '',
+  });
+  const [submittingFeedback, setSubmittingFeedback] = useState(false);
   const toast = useToast();
+
+  const handleFeedbackSubmit = async (e) => {
+    e.preventDefault();
+    if (feedbackForm.message.trim().length < 5) {
+      toast.error('Please write at least 5 characters of feedback.');
+      return;
+    }
+    setSubmittingFeedback(true);
+    try {
+      const { data: res } = await api.post('/feedback', feedbackForm);
+      toast.success(res.message || 'Thank you for your feedback!');
+      setFeedbackForm({ rating: 5, category: 'Platform Experience', message: '' });
+    } catch (error) {
+      toast.error(getErrorMessage(error));
+    } finally {
+      setSubmittingFeedback(false);
+    }
+  };
 
   useEffect(() => {
     let mounted = true;
@@ -301,6 +328,64 @@ export default function DashboardPage() {
                 </Link>
               ))
             )}
+          </div>
+
+          {/* Platform Rating & Feedback Card */}
+          <div className="pt-2">
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-bold text-navy-800">
+              <Star className="h-5 w-5 fill-sunlight-400 text-sunlight-400" />
+              Rate SkillConnect
+            </h2>
+            <form onSubmit={handleFeedbackSubmit} className="card space-y-3.5 p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+                  Your Rating
+                </span>
+                <StarRating
+                  value={feedbackForm.rating}
+                  onChange={(r) => setFeedbackForm((prev) => ({ ...prev, rating: r }))}
+                  size="md"
+                />
+              </div>
+              <div>
+                <label className="label-text">Topic</label>
+                <select
+                  value={feedbackForm.category}
+                  onChange={(e) =>
+                    setFeedbackForm((prev) => ({ ...prev, category: e.target.value }))
+                  }
+                  className="input-field py-2 text-xs"
+                >
+                  <option value="Platform Experience">Platform Experience</option>
+                  <option value="Skill Matching">Skill Matching</option>
+                  <option value="Team Collaboration">Team Collaboration</option>
+                  <option value="UI/UX Design">UI/UX Design</option>
+                  <option value="Feature Request">Feature Request</option>
+                </select>
+              </div>
+              <div>
+                <label className="label-text">Feedback</label>
+                <textarea
+                  rows={3}
+                  required
+                  minLength={5}
+                  value={feedbackForm.message}
+                  onChange={(e) =>
+                    setFeedbackForm((prev) => ({ ...prev, message: e.target.value }))
+                  }
+                  placeholder="Tell us what you love or what we can improve..."
+                  className="input-field text-xs"
+                />
+              </div>
+              <button
+                type="submit"
+                disabled={submittingFeedback}
+                className="btn-primary w-full py-2.5 text-xs"
+              >
+                <Send className="h-3.5 w-3.5" />
+                {submittingFeedback ? 'Submitting...' : 'Submit Rating & Feedback'}
+              </button>
+            </form>
           </div>
         </div>
       </div>
