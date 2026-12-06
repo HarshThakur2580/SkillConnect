@@ -22,49 +22,53 @@ const adminRoutes = require('./routes/adminRoutes');
 const statsRoutes = require('./routes/statsRoutes');
 
 const app = express();
+app.set('trust proxy', 1);
 const server = http.createServer(app);
 
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((o) => o.trim());
 
-const io = new Server(server, {
-  cors: {
-    origin: allowedOrigins,
-    methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-    credentials: true,
-  },
-});
+let io = null;
+if (!process.env.VERCEL) {
+  io = new Server(server, {
+    cors: {
+      origin: allowedOrigins,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+      credentials: true,
+    },
+  });
+
+  // Socket.IO authentication & room management
+  io.use((socket, next) => {
+    try {
+      const token = socket.handshake.auth?.token;
+      if (token) {
+        const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        socket.userId = decoded.id;
+      }
+      next();
+    } catch {
+      next();
+    }
+  });
+
+  io.on('connection', (socket) => {
+    if (socket.userId) {
+      socket.join(`user:${socket.userId}`);
+    }
+
+    socket.on('team:join', (teamId) => {
+      if (teamId) socket.join(`team:${teamId}`);
+    });
+
+    socket.on('team:leave', (teamId) => {
+      if (teamId) socket.leave(`team:${teamId}`);
+    });
+  });
+}
 
 app.set('io', io);
-
-// Socket.IO authentication & room management
-io.use((socket, next) => {
-  try {
-    const token = socket.handshake.auth?.token;
-    if (token) {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      socket.userId = decoded.id;
-    }
-    next();
-  } catch {
-    next();
-  }
-});
-
-io.on('connection', (socket) => {
-  if (socket.userId) {
-    socket.join(`user:${socket.userId}`);
-  }
-
-  socket.on('team:join', (teamId) => {
-    if (teamId) socket.join(`team:${teamId}`);
-  });
-
-  socket.on('team:leave', (teamId) => {
-    if (teamId) socket.leave(`team:${teamId}`);
-  });
-});
 
 // Middleware
 app.use(
@@ -96,13 +100,23 @@ const apiLimiter = rateLimit({
   max: 500,
   standardHeaders: true,
   legacyHeaders: false,
+  validate: { xForwardedForHeader: false },
   message: { success: false, message: 'Too many requests. Please try again later.' },
 });
 
 app.use('/api', apiLimiter);
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
-// Health check
+// Root & Health check
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    service: 'SkillConnect API',
+    status: 'running',
+    health: '/api/health',
+  });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     success: true,
