@@ -42,6 +42,52 @@
   animation: sunSweep 9s ease-in-out infinite;
 }
 
+@keyframes skillsMarquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.skills-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: skillsMarquee 36s linear infinite;
+}
+
+.skills-marquee-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-right: 0.75rem;
+}
+
+.skills-marquee-viewport:hover .skills-marquee-track,
+.skills-marquee-viewport:focus-within .skills-marquee-track {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-marquee-track {
+    animation: none;
+  }
+
+  .skills-marquee-group[aria-hidden='true'] {
+    display: none;
+  }
+
+  .skills-marquee-group:not([aria-hidden='true']) {
+    width: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding-right: 0;
+  }
+
+  .skills-marquee-fade {
+    display: none;
+  }
+}
+
 @layer components {
   /* High-visibility luminous primary CTA button (never overridden by dark-surface) */
   .btn-primary {

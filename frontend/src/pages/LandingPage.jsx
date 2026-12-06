@@ -682,22 +682,45 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
-            {skillsToShow.map((skill) => (
-              <Link
-                key={skill.name}
-                to={`/projects?skill=${encodeURIComponent(skill.name)}`}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-obsidian-900 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:border-sunlight-300/70 hover:bg-white hover:text-black"
-              >
-                <Code2 className="h-3.5 w-3.5 text-sunlight-400" />
-                {skill.name}
-                {skill.count ? (
-                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">
-                    {skill.count}
-                  </span>
-                ) : null}
-              </Link>
-            ))}
+          <div
+            className="skills-marquee-viewport relative mt-10 overflow-hidden"
+            role="region"
+            aria-label="Popular technical skills"
+          >
+            <div className="skills-marquee-track">
+              {[0, 1].map((groupIndex) => (
+                <div
+                  key={groupIndex}
+                  className="skills-marquee-group"
+                  aria-hidden={groupIndex === 1}
+                >
+                  {skillsToShow.map((skill) => (
+                    <Link
+                      key={skill.name}
+                      to={`/projects?skill=${encodeURIComponent(skill.name)}`}
+                      tabIndex={groupIndex === 1 ? -1 : undefined}
+                      className="inline-flex shrink-0 items-center gap-2 rounded-full border border-white/15 bg-obsidian-900 px-4 py-2 text-sm font-medium text-zinc-200 transition hover:-translate-y-0.5 hover:border-sunlight-300/70 hover:bg-white hover:text-black"
+                    >
+                      <Code2 className="h-3.5 w-3.5 text-sunlight-400" />
+                      {skill.name}
+                      {skill.count ? (
+                        <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs">
+                          {skill.count}
+                        </span>
+                      ) : null}
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
+            <div
+              aria-hidden="true"
+              className="skills-marquee-fade pointer-events-none absolute inset-y-0 left-0 w-12 bg-gradient-to-r from-black to-transparent sm:w-24"
+            />
+            <div
+              aria-hidden="true"
+              className="skills-marquee-fade pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-black to-transparent sm:w-24"
+            />
           </div>
 
           {/* Sample/Demo Student Stories */}
