@@ -75,11 +75,11 @@
   }
 
   .card {
-    @apply rounded-2xl border border-white/[0.12] bg-obsidian-850/95 shadow-card backdrop-blur-sm transition-all duration-300;
+    @apply rounded-[2rem] border border-white/[0.12] bg-obsidian-850/95 shadow-card backdrop-blur-sm transition-all duration-300;
   }
 
   .card-hover {
-    @apply card hover:border-sunlight-300/35 hover:bg-obsidian-800 hover:shadow-card-hover;
+    @apply card hover:-translate-y-1.5 hover:scale-[1.025] hover:border-sunlight-300/45 hover:bg-obsidian-800 hover:shadow-card-hover;
   }
 
   .input-field {

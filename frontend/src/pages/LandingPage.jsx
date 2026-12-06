@@ -215,7 +215,9 @@ function CountUpNumber({ target, suffix = '' }) {
 export default function LandingPage() {
   const { user } = useSelector((state) => state.auth);
   const carouselRef = useRef(null);
+  const slideVelocityRef = useRef(0);
   const [activePillar, setActivePillar] = useState(0);
+  const [isCarouselHovered, setIsCarouselHovered] = useState(false);
   const [publicData, setPublicData] = useState({
     stats: { totalStudents: 0, totalProjects: 0, totalTeams: 0, totalColleges: 0 },
     featuredProjects: [],
@@ -246,10 +248,47 @@ export default function LandingPage() {
       ? publicData.featuredProjects
       : [...publicData.featuredProjects, ...FALLBACK_CARDS].slice(0, 6);
 
+  // Seamless duplicated track for infinite hover-driven sliding
+  const loopCards = [...cardsToShow, ...cardsToShow];
+
   const skillsToShow =
     publicData.popularSkills.length > 0
       ? publicData.popularSkills
       : FALLBACK_SKILLS.map((name) => ({ name, count: null }));
+
+  // Automatic smooth sliding while hovering over the cards track (no click needed)
+  useEffect(() => {
+    let rafId;
+    const step = () => {
+      const el = carouselRef.current;
+      if (el && isCarouselHovered) {
+        const halfWidth = el.scrollWidth / 2;
+        el.scrollLeft += slideVelocityRef.current;
+        if (el.scrollLeft >= halfWidth) {
+          el.scrollLeft -= halfWidth;
+        } else if (el.scrollLeft <= 0 && slideVelocityRef.current < 0) {
+          el.scrollLeft += halfWidth;
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    };
+    rafId = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(rafId);
+  }, [isCarouselHovered]);
+
+  const handleCarouselMouseMove = (e) => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const norm = ((e.clientX - rect.left) / rect.width) * 2 - 1; // -1 (left) to +1 (right)
+    if (norm < -0.25) {
+      slideVelocityRef.current = (norm + 0.25) * 4.5; // smooth slide left
+    } else if (norm > 0.25) {
+      slideVelocityRef.current = (norm - 0.25) * 4.5; // smooth slide right
+    } else {
+      slideVelocityRef.current = 0.75; // gentle automatic forward glide on card hover
+    }
+  };
 
   const scrollCarousel = (direction) => {
     if (!carouselRef.current) return;
@@ -387,40 +426,60 @@ export default function LandingPage() {
               </p>
             </div>
             <div className="flex items-center gap-3 border-b border-white/20 pb-2 text-xs text-zinc-400">
-              <span>Scroll or swipe to navigate projects</span>
+              <span>Hover over cards to auto-slide &amp; zoom details</span>
               <ArrowRight className="h-3.5 w-3.5 text-sunlight-300" />
             </div>
           </div>
         </div>
 
-        {/* Carousel Track with Edge Arrows */}
-        <div className="relative mx-auto mt-12 max-w-[1440px] px-4 sm:px-6 lg:px-10">
+        {/* Auto-Sliding Curved Carousel Track */}
+        <div
+          className="relative mx-auto mt-12 max-w-[1440px] px-4 sm:px-6 lg:px-10"
+          onMouseEnter={() => {
+            slideVelocityRef.current = 0.75;
+            setIsCarouselHovered(true);
+          }}
+          onMouseMove={handleCarouselMouseMove}
+          onMouseLeave={() => {
+            slideVelocityRef.current = 0;
+            setIsCarouselHovered(false);
+          }}
+        >
           <button
             type="button"
+            onMouseEnter={() => {
+              slideVelocityRef.current = -4;
+              setIsCarouselHovered(true);
+            }}
             onClick={() => scrollCarousel(-1)}
-            aria-label="Scroll projects left"
-            className="absolute left-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/85 text-white backdrop-blur transition hover:border-sunlight-300 hover:bg-white hover:text-black md:flex"
+            aria-label="Slide projects left"
+            className="absolute left-2 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/85 text-white backdrop-blur transition hover:scale-110 hover:border-sunlight-300 hover:bg-sunlight-400 hover:text-black md:flex"
           >
             <ChevronLeft className="h-5 w-5" />
           </button>
 
           <button
             type="button"
+            onMouseEnter={() => {
+              slideVelocityRef.current = 4;
+              setIsCarouselHovered(true);
+            }}
             onClick={() => scrollCarousel(1)}
-            aria-label="Scroll projects right"
-            className="absolute right-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/85 text-white backdrop-blur transition hover:border-sunlight-300 hover:bg-white hover:text-black md:flex"
+            aria-label="Slide projects right"
+            className="absolute right-2 top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full border border-white/25 bg-black/85 text-white backdrop-blur transition hover:scale-110 hover:border-sunlight-300 hover:bg-sunlight-400 hover:text-black md:flex"
           >
             <ChevronRight className="h-5 w-5" />
           </button>
 
           <div
             ref={carouselRef}
-            className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 pt-2"
+            className="no-scrollbar flex gap-6 overflow-x-auto py-6"
           >
-            {cardsToShow.map((project, idx) => {
-              const visual = CARD_VISUALS[idx % CARD_VISUALS.length];
+            {loopCards.map((project, idx) => {
+              const originalIdx = idx % cardsToShow.length;
+              const visual = CARD_VISUALS[originalIdx % CARD_VISUALS.length];
               const VisualIcon = visual.Icon;
-              const numLabel = String(idx + 1).padStart(2, '0');
+              const numLabel = String(originalIdx + 1).padStart(2, '0');
               const targetUrl = project.isTrack
                 ? `/projects?category=${encodeURIComponent(project.category)}`
                 : user
@@ -429,76 +488,93 @@ export default function LandingPage() {
 
               return (
                 <Link
-                  key={project._id}
+                  key={`${project._id}-${idx}`}
                   to={targetUrl}
-                  className="group relative flex h-[430px] w-[300px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-sm border-2 border-white/85 bg-black p-6 transition-all duration-500 hover:border-white hover:bg-white sm:w-[330px]"
+                  className="group relative flex h-[450px] w-[310px] shrink-0 flex-col justify-between overflow-hidden rounded-[2.75rem] border-2 border-white/25 bg-obsidian-900 p-7 shadow-[0_18px_50px_rgba(0,0,0,0.65)] transition-all duration-500 ease-out hover:-translate-y-2 hover:scale-[1.035] hover:border-sunlight-300 hover:shadow-[0_24px_60px_rgba(250,204,21,0.22)] sm:w-[345px]"
                 >
-                  {/* Default Dark Atmospheric Backdrop (fades out on hover to reveal pure crisp white card) */}
+                  {/* Default Dark Curved Atmospheric Layer */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 transition-opacity duration-500 group-hover:opacity-0"
+                    className="pointer-events-none absolute inset-0 transition-all duration-500 group-hover:scale-110 group-hover:opacity-0"
                     style={{ background: visual.bg }}
                   />
-                  {/* Subtle glowing tech grid lines in dark state */}
+                  {/* Soft decorative circular aura ring */}
                   <div
                     aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 opacity-20 transition-opacity duration-500 group-hover:opacity-0"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(rgba(255,255,255,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.12) 1px, transparent 1px)',
-                      backgroundSize: '32px 32px',
-                    }}
+                    className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full border border-white/10 bg-white/[0.03] transition-opacity duration-500 group-hover:opacity-0"
                   />
 
-                  {/* Top Row: Number & Category */}
-                  <div className="relative z-10 flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-zinc-400 transition-colors duration-300 group-hover:text-zinc-500">
-                    <span>{numLabel}</span>
-                    <span>{project.category}</span>
-                  </div>
-
-                  {/* Middle: Title + Dark Icon OR Hover White Details */}
-                  <div className="relative z-10 my-auto py-4">
-                    <h3 className="text-2xl font-bold leading-tight text-white transition-colors duration-300 group-hover:text-black">
-                      {project.title}
-                    </h3>
-
-                    {/* Default dark visual center emblem */}
-                    <div className="mt-8 flex h-28 items-center justify-center rounded-xl border border-white/10 bg-black/35 backdrop-blur-sm transition-all duration-300 group-hover:hidden">
-                      <VisualIcon className="h-12 w-12 text-white/75" />
+                  {/* Default Resting Content (slides gently upward & fades out on hover) */}
+                  <div className="relative z-10 flex h-full flex-col justify-between transition-all duration-500 ease-out group-hover:-translate-y-6 group-hover:opacity-0">
+                    <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-widest text-zinc-300">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 bg-black/40 text-sunlight-300">
+                        {numLabel}
+                      </span>
+                      <span className="rounded-full border border-white/15 bg-black/40 px-3 py-1">
+                        {project.category}
+                      </span>
                     </div>
 
-                    {/* Hover white reveal body */}
-                    <div className="mt-4 hidden space-y-4 transition-all duration-300 group-hover:block">
-                      <p className="text-sm leading-6 text-zinc-600 line-clamp-4">
+                    <div className="my-auto flex flex-col items-center text-center">
+                      <div className="flex h-28 w-28 items-center justify-center rounded-full border border-white/20 bg-black/45 shadow-[0_0_40px_rgba(255,255,255,0.08)] backdrop-blur-md">
+                        <VisualIcon className="h-12 w-12 text-sunlight-200" />
+                      </div>
+                      <h3 className="mt-6 text-xl font-bold leading-snug text-white">
+                        {project.title}
+                      </h3>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-white/15 pt-4">
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-300">
+                        <Users className="h-3.5 w-3.5 text-sunlight-300" />
+                        {project.members?.length || 1}/{project.teamSize} members
+                      </span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/25 text-white">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Hover Slide-Up White Sheet with Enlarged High-Visibility Content */}
+                  <div className="pointer-events-none absolute inset-0 z-20 flex translate-y-full flex-col justify-between rounded-[2.6rem] bg-white p-7 text-black transition-transform duration-500 ease-out group-hover:translate-y-0">
+                    <div className="flex items-center justify-between">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-black text-xs font-bold text-sunlight-300">
+                        {numLabel}
+                      </span>
+                      <span className="rounded-full bg-zinc-100 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-zinc-700">
+                        {project.category}
+                      </span>
+                    </div>
+
+                    {/* Noticeably Larger Typography on Hover */}
+                    <div className="my-auto space-y-4 py-2 transition-transform duration-500 ease-out group-hover:scale-[1.03]">
+                      <h3 className="text-[1.65rem] font-extrabold leading-tight tracking-tight text-black">
+                        {project.title}
+                      </h3>
+                      <p className="text-[15px] font-medium leading-6 text-zinc-700 line-clamp-4">
                         {project.description}
                       </p>
-                      <div className="flex flex-wrap gap-1.5">
+                      <div className="flex flex-wrap gap-2 pt-1">
                         {(project.requiredSkills || []).slice(0, 4).map((skill) => (
                           <span
                             key={skill}
-                            className="rounded-full border border-zinc-300 bg-zinc-100 px-2.5 py-0.5 text-[11px] font-medium text-zinc-800"
+                            className="rounded-full border border-zinc-300 bg-zinc-100 px-3 py-1 text-xs font-semibold text-zinc-900"
                           >
                             {skill}
                           </span>
                         ))}
                       </div>
                     </div>
-                  </div>
 
-                  {/* Bottom Row */}
-                  <div className="relative z-10 flex items-center justify-between border-t border-white/15 pt-4 transition-colors duration-300 group-hover:border-zinc-200">
-                    <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-300 group-hover:hidden">
-                      <Users className="h-3.5 w-3.5 text-sunlight-300" />
-                      {project.members?.length || 1}/{project.teamSize} members
-                    </span>
-                    <span className="hidden items-center gap-2 text-xs font-semibold text-black group-hover:inline-flex">
-                      Explore project
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
-
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 text-white transition-colors duration-300 group-hover:border-black/20 group-hover:bg-black group-hover:text-white">
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </span>
+                    <div className="flex items-center justify-between border-t border-zinc-200 pt-4">
+                      <span className="inline-flex items-center gap-2 text-sm font-extrabold text-black">
+                        Explore project
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                      <span className="flex h-9 w-9 items-center justify-center rounded-full bg-sunlight-400 text-black shadow-sm">
+                        <ArrowRight className="h-4 w-4" />
+                      </span>
+                    </div>
                   </div>
                 </Link>
               );
@@ -507,7 +583,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Interactive 4-Panel Expanding Horizontal Accordion (Reference 00:17-00:22) */}
+      {/* Interactive 4-Panel Hover-Sliding Curved Accordion (Reference 00:17-00:22) */}
       <section id="how-we-build" className="border-b border-white/10 bg-black py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
@@ -519,24 +595,26 @@ export default function LandingPage() {
                 Built for Real Student Execution
               </h2>
             </div>
-            <p className="text-xs text-zinc-400">Click any pillar to inspect</p>
+            <p className="text-xs text-zinc-400">Hover any card to automatically slide open</p>
           </div>
 
-          <div className="flex flex-col gap-4 lg:h-[460px] lg:flex-row">
+          <div className="flex flex-col gap-4 lg:h-[470px] lg:flex-row">
             {ACCORDION_PILLARS.map((pillar, index) => {
               const isActive = index === activePillar;
               return (
                 <button
                   key={pillar.num}
                   type="button"
+                  onMouseEnter={() => setActivePillar(index)}
+                  onFocus={() => setActivePillar(index)}
                   onClick={() => setActivePillar(index)}
-                  className={`relative overflow-hidden rounded-2xl border text-left transition-all duration-500 ease-out ${
+                  className={`group relative overflow-hidden rounded-[2.5rem] border text-left transition-all duration-500 ease-out ${
                     isActive
-                      ? 'flex-[5] border-white/30 bg-obsidian-900 p-8 sm:p-10'
-                      : 'flex-[1] border-white/15 bg-black p-6 hover:border-sunlight-400/50 hover:bg-obsidian-900'
+                      ? 'flex-[5] border-sunlight-300/50 bg-obsidian-900 p-8 shadow-[0_20px_50px_rgba(250,204,21,0.12)] sm:p-10'
+                      : 'flex-[1] border-white/15 bg-black p-6 hover:border-sunlight-400/60 hover:bg-obsidian-900'
                   }`}
                 >
-                  {/* Active sunlit doorway / horizon backdrop */}
+                  {/* Active sunlit curved arch backdrop */}
                   {isActive && (
                     <>
                       <div
@@ -544,10 +622,9 @@ export default function LandingPage() {
                         className="pointer-events-none absolute inset-0 opacity-90"
                         style={{ background: pillar.glow }}
                       />
-                      {/* Architectural sunlit portal silhouette matching 00:18-00:22 */}
                       <div
                         aria-hidden="true"
-                        className="pointer-events-none absolute right-10 top-6 hidden h-[84%] w-48 rounded-t-sm border border-sunlight-200/30 bg-gradient-to-b from-sunlight-200/35 via-amber-400/20 to-transparent shadow-[0_0_90px_rgba(253,224,71,0.35)] sm:block"
+                        className="pointer-events-none absolute right-10 top-6 hidden h-[84%] w-52 rounded-t-full border border-sunlight-200/35 bg-gradient-to-b from-sunlight-200/35 via-amber-400/20 to-transparent shadow-[0_0_90px_rgba(253,224,71,0.35)] sm:block"
                       />
                       <div
                         aria-hidden="true"
@@ -559,21 +636,25 @@ export default function LandingPage() {
                   {isActive ? (
                     <div className="relative z-10 flex h-full flex-col justify-between">
                       <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.18em]">
-                        <span className="text-sunlight-300">{pillar.num}</span>
-                        <span className="text-zinc-300">{pillar.tag}</span>
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-sunlight-400 font-bold text-black">
+                          {pillar.num}
+                        </span>
+                        <span className="text-zinc-200">{pillar.tag}</span>
                       </div>
-                      <div className="mt-16 max-w-md lg:mt-0">
-                        <h3 className="text-3xl font-bold leading-tight text-white sm:text-4xl">
+                      <div className="mt-16 max-w-lg origin-left transition-transform duration-500 ease-out group-hover:scale-[1.04] lg:mt-0">
+                        <h3 className="text-3xl font-extrabold leading-tight text-white sm:text-5xl">
                           {pillar.headline}
                         </h3>
-                        <p className="mt-4 text-sm leading-6 text-zinc-300">
+                        <p className="mt-4 text-base leading-7 text-zinc-200">
                           {pillar.description}
                         </p>
                       </div>
                     </div>
                   ) : (
                     <div className="relative z-10 flex h-full flex-row items-center justify-between lg:flex-col lg:items-center lg:justify-start lg:gap-12">
-                      <span className="text-xs font-semibold text-zinc-400">{pillar.num}</span>
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/20 text-xs font-semibold text-zinc-300">
+                        {pillar.num}
+                      </span>
                       <span className="text-xs font-semibold uppercase tracking-[0.2em] text-zinc-300 lg:[writing-mode:vertical-rl] lg:rotate-180">
                         {pillar.tag}
                       </span>
